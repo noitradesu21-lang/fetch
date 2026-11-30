@@ -46,7 +46,7 @@ describe("real yt-dlp response", () => {
     const choice = catalog.groups.find((g) => g.height === 1080)!.choices[0];
     expect(choice.selector).toBe(buildVideoSelector(1080, "h264"));
     expect(choice.selector).toBe(
-      "bv*[height<=1080][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]",
+      "bv*[height<=1080][vcodec~='^(avc1|h264)']+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]",
     );
     expect(choice.mergeFormat).toBe("mp4");
   });

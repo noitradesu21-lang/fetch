@@ -192,7 +192,7 @@ describe("container-aware audio pairing", () => {
     expect(choice.mergeFormat).toBe("webm");
   });
 
-  it("switches to the audio container when the target has no matching audio", () => {
+  it("falls back to MKV when no audio track fits the video container", () => {
     const infoOpusOnly: VideoInfo = {
       id: "opus-only",
       title: "AV1 MP4 with Opus only",
@@ -209,17 +209,89 @@ describe("container-aware audio pairing", () => {
     };
     const catalog = buildCatalog(infoOpusOnly);
     const choice = catalog.groups[0].choices.find((c) => c.codecFamily === "av1")!;
-    expect(choice.selector).toContain("ba[ext=webm]");
-    expect(choice.container).toBe("webm");
-    expect(choice.mergeFormat).toBe("webm");
+    // MKV muxes any codec and is a legal --merge-output-format value; the old
+    // behaviour asked for `webm`/`mp3` and yt-dlp rejected it before transfer.
+    expect(choice.container).toBe("mkv");
+    expect(choice.mergeFormat).toBe("mkv");
+    expect(choice.selector).not.toContain("ba[ext=");
+  });
+
+  it("never adopts an audio-only container as the merge target", () => {
+    const tiktok: VideoInfo = {
+      id: "7712175748315925791",
+      title: "TikTok",
+      duration: 9,
+      site: "TikTok",
+      formats: [
+        fmt({
+          format_id: "h264_720p_963225-0",
+          height: 1280,
+          vcodec: "h264",
+          acodec: "aac",
+          ext: "mp4",
+          filesize: 1_115_776,
+        }),
+        fmt({
+          format_id: "bytevc1_720p_1082778-0",
+          height: 1280,
+          vcodec: "h265",
+          acodec: "aac",
+          ext: "mp4",
+        }),
+        fmt({
+          format_id: "audio",
+          height: null,
+          vcodec: "none",
+          acodec: "mp3",
+          ext: "mp3",
+          url: "https://example.com/a.mp3",
+        }),
+      ],
+    };
+    const catalog = buildCatalog(tiktok);
+    const choice = catalog.groups[0].choices.find((c) => c.codecFamily === "h264")!;
+    expect(["mp4", "webm", "mkv"]).toContain(choice.mergeFormat as string);
+    expect(choice.mergeFormat).not.toBe("mp3");
+    // Progressive format already carries audio, so nothing else is added to the size.
+    expect(choice.sizeBytes).toBe(1_115_776);
+  });
+
+  it("uses MKV for a video-only H.264 stream whose only audio is MP3", () => {
+    const videoOnlyMp3: VideoInfo = {
+      id: "video-only-mp3",
+      title: "DASH video, mp3 audio",
+      duration: 30,
+      formats: [
+        fmt({ format_id: "v", height: 720, vcodec: "avc1.4d401f", acodec: "none" }),
+        fmt({
+          format_id: "audio",
+          height: null,
+          vcodec: "none",
+          acodec: "mp3",
+          ext: "mp3",
+          tbr: 128,
+        }),
+      ],
+    };
+    const catalog = buildCatalog(videoOnlyMp3);
+    const choice = catalog.groups[0].choices.find((c) => c.codecFamily === "h264")!;
+    expect(choice.mergeFormat).toBe("mkv");
+    expect(choice.container).toBe("mkv");
+    expect(choice.label).toContain("MKV");
   });
 });
 
 describe("selector building", () => {
   it("uses the H.264-first chain for MP4 presets", () => {
     expect(buildVideoSelector(1080, "h264")).toBe(
-      "bv*[height<=1080][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]",
+      "bv*[height<=1080][vcodec~='^(avc1|h264)']+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]",
     );
+  });
+
+  it("matches the bare `h264` codec name some extractors report", () => {
+    const selector = buildVideoSelector(1280, "h264");
+    expect(selector).toContain("h264");
+    expect(selector.startsWith("bv*[height<=1280]")).toBe(true);
   });
 
   it("builds AV1 and VP9 chains", () => {

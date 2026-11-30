@@ -103,12 +103,6 @@ function nativeAudioExt(f: RawFormat): AudioContainer | null {
   return null;
 }
 
-function audioContainer(f: RawFormat): string {
-  const ext = (f.ext ?? "").toLowerCase();
-  if (ext === "m4a") return "mp4";
-  return normalizeContainer(ext);
-}
-
 export function heightLabel(height: number): string {
   if (height >= 4320) return `${height}p (8K)`;
   if (height >= 2160) return `${height}p (4K)`;
@@ -132,9 +126,10 @@ export function buildVideoSelector(
   audioExt: AudioContainer | null = family === "h264" ? "m4a" : null,
 ): string {
   const h = Math.max(1, Math.round(height));
+  // TikTok and several other extractors report `h264`, not `avc1`, so match both.
   const codecFilter =
     family === "h264"
-      ? "[vcodec^=avc1]"
+      ? "[vcodec~='^(avc1|h264)']"
       : family === "av1"
         ? "[vcodec^=av01]"
         : "[vcodec^=vp9]";
@@ -193,25 +188,35 @@ export function buildCatalog(info: VideoInfo): FormatCatalog {
     for (const family of ["h264", "av1", "vp9"] as CodecFamily[]) {
       const f = byFamily.get(family);
       if (!f) continue;
+      const progressive = !!f.acodec && f.acodec !== "none";
       let container =
-        family === "h264" ? "mp4" : normalizeContainer(f.ext) === "mp4" ? "mp4" : "webm";
+        family === "h264"
+          ? "mp4"
+          : normalizeContainer(f.ext) === "mp4"
+            ? "mp4"
+            : normalizeContainer(f.ext) === "webm"
+              ? "webm"
+              : "mp4";
       const preferredAudioExt = audioExtForContainer(container);
       const matchingAudios = preferredAudioExt
         ? audios.filter((a) => nativeAudioExt(a) === preferredAudioExt)
         : [];
       let audioFmt: RawFormat | null = null;
       let audioExt: AudioContainer | null = null;
-      if (matchingAudios.length > 0) {
+      if (progressive) {
+        // Already carries its own audio track: nothing to match, nothing to merge.
+        audioFmt = null;
+        audioExt = null;
+      } else if (matchingAudios.length > 0) {
         audioFmt = pickBestAudio(matchingAudios);
         audioExt = preferredAudioExt;
       } else {
-        // No audio stream fits the container. Follow the audio's native
-        // container instead of muxing e.g. Opus into MP4.
+        // The only audio the site offers cannot live in this video container
+        // (TikTok ships mp3, so `--merge-output-format mp3` is rejected before
+        // any transfer). MKV muxes any codec and is a legal merge target.
         audioFmt = pickBestAudio(audios);
-        if (audioFmt) {
-          container = audioContainer(audioFmt);
-          audioExt = nativeAudioExt(audioFmt);
-        }
+        if (audioFmt) container = "mkv";
+        audioExt = null;
       }
       const size = combine(
         estimateSize(f, duration),

@@ -77,9 +77,17 @@ case "$(uname -s)" in
     verify "$TMP/ffmpeg.zip" "$FFMPEG_SHA" "$FFMPEG_ASSET"
     rm -rf "$TMP/ffmpeg"
     unzip_into "$TMP/ffmpeg.zip" "$TMP/ffmpeg"
-    cp -f "$TMP"/ffmpeg/bin/ffmpeg.exe "$BIN/" 2>/dev/null || true
-    cp -f "$TMP"/ffmpeg/bin/ffprobe.exe "$BIN/" 2>/dev/null || true
-    cp -f "$TMP"/ffmpeg/bin/*.dll "$BIN/" 2>/dev/null || true
+    # The archive extracts into its own versioned folder, so locate bin/ instead
+    # of assuming a fixed path (a silent `|| true` here once shipped a bundle
+    # with no ffmpeg at all).
+    ffbin="$(find "$TMP/ffmpeg" -type d -name bin -print -quit)"
+    if [ -z "$ffbin" ]; then
+      echo "ERROR: no bin/ directory inside $FFMPEG_ASSET" >&2
+      exit 1
+    fi
+    cp -f "$ffbin/ffmpeg.exe" "$BIN/"
+    cp -f "$ffbin/ffprobe.exe" "$BIN/"
+    cp -f "$ffbin"/*.dll "$BIN/" 2>/dev/null || true
     echo "  installed ffmpeg.exe, ffprobe.exe and shared DLLs"
 
     download \
@@ -115,6 +123,19 @@ case "$(uname -s)" in
   *)
     echo "Unsupported platform: $(uname -s)" >&2
     exit 1
+    ;;
+esac
+
+# Fail loudly if a required sidecar did not land, instead of publishing a build
+# that cannot download or merge anything. Windows is the shipped target.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*|Windows_NT)
+    for required in yt-dlp.exe ffmpeg.exe ffprobe.exe deno.exe; do
+      if [ ! -f "$BIN/$required" ]; then
+        echo "ERROR: $required is missing from $BIN" >&2
+        exit 1
+      fi
+    done
     ;;
 esac
 

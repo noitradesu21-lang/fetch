@@ -305,9 +305,13 @@ fn build_download_args(job: &Job, settings: &Settings, work: &Path) -> Vec<Strin
         args.push("--audio-quality".to_string());
         args.push("0".to_string());
     } else if let Some(merge) = &job.merge_format {
-        if !merge.is_empty() {
+        // yt-dlp aborts with "invalid merge output format" for anything that is
+        // not a real mux target (an audio-only container such as mp3, for
+        // example), so never hand it a container it will refuse.
+        let merge = merge.trim().to_lowercase();
+        if matches!(merge.as_str(), "mp4" | "webm" | "mkv") {
             args.push("--merge-output-format".to_string());
-            args.push(merge.clone());
+            args.push(merge);
         }
     }
     args.push("-P".to_string());
@@ -374,6 +378,10 @@ fn humanize(stderr: &str) -> String {
     if text.contains("video unavailable") || text.contains("not available in your country") {
         return "This video is unavailable in your region.".to_string();
     }
+    if text.contains("invalid merge output format") {
+        return "The engine rejected the chosen container for this video. Pick another quality."
+            .to_string();
+    }
     if text.contains("ffmpeg") && text.contains("not") {
         return "ffmpeg is missing, so the streams could not be merged.".to_string();
     }
@@ -390,21 +398,38 @@ fn humanize(stderr: &str) -> String {
     if text.contains("has_drm") || text.contains("drm protected") {
         return "This video is DRM-protected, which Fetch does not handle.".to_string();
     }
+    for marker in ["ERROR:", "error:"] {
+        if let Some(line) = stderr
+            .lines()
+            .map(str::trim)
+            .filter(|line| line.contains(marker))
+            .last()
+        {
+            let cleaned = line
+                .splitn(2, marker)
+                .nth(1)
+                .unwrap_or(line)
+                .trim()
+                .to_string();
+            if !cleaned.is_empty() {
+                return cleaned.chars().take(300).collect();
+            }
+        }
+    }
+    // Nothing tagged as an error: report what the engine last said rather than
+    // swallowing it, so the UI always has something actionable to show.
     if let Some(line) = stderr
         .lines()
         .map(str::trim)
-        .filter(|line| line.contains("ERROR:"))
+        .filter(|line| {
+            !line.is_empty()
+                && !line.starts_with("Usage:")
+                && !line.starts_with("yt-dlp:")
+                && !line.starts_with("youtube-dl:")
+        })
         .last()
     {
-        let cleaned = line
-            .splitn(2, "ERROR:")
-            .nth(1)
-            .unwrap_or(line)
-            .trim()
-            .to_string();
-        if !cleaned.is_empty() {
-            return cleaned.chars().take(300).collect();
-        }
+        return line.chars().take(300).collect();
     }
     "Download failed. The engine did not explain why.".to_string()
 }
@@ -1209,5 +1234,53 @@ mod tests {
         assert!(humanize("ERROR: Requested format is not available").contains("not available"));
         assert!(humanize("Sign in to confirm you're not a bot").contains("sign-in"));
         assert!(humanize("ERROR: Unsupported URL: x").contains("not supported"));
+    }
+
+    #[test]
+    fn humanizes_argparse_errors_instead_of_giving_up() {
+        // yt-dlp rejects a bad container before downloading and prints argparse
+        // output, which has no "ERROR:" marker and used to become "did not explain why".
+        let stderr = "Usage: yt-dlp [OPTIONS] URL [URL...]\n\n\
+                      yt-dlp: error: invalid merge output format \"mp3\" given\n";
+        let message = humanize(stderr);
+        assert!(message.contains("container"), "got {message}");
+        assert!(!message.contains("did not explain why"));
+    }
+
+    #[test]
+    fn falls_back_to_the_last_engine_line() {
+        // No tagged error at all: report what the engine said rather than hiding it.
+        let message = humanize("WARNING: [TikTok] falling back\nsome unexpected failure\n");
+        assert_eq!(message, "some unexpected failure");
+    }
+
+    #[test]
+    fn only_real_containers_reach_merge_output_format() {
+        let settings = Settings::default();
+        let work = PathBuf::from("/tmp/fetch-test");
+        let mut job = Job {
+            id: "j".to_string(),
+            url: "https://example.com/v".to_string(),
+            title: "test".to_string(),
+            thumbnail: None,
+            kind: "video".to_string(),
+            preset_label: "1080p · MP4 · H.264".to_string(),
+            selector: "bv*+ba/b".to_string(),
+            audio_format: None,
+            merge_format: Some("mp3".to_string()),
+            max_height: Some(1080),
+            status: "queued".to_string(),
+            progress: None,
+            error: None,
+            output_path: None,
+            work_dir: "/tmp/fetch-test-work".to_string(),
+            created_at: 0,
+            attempt: 0,
+        };
+        let args = build_download_args(&job, &settings, &work);
+        assert!(!args.iter().any(|a| a == "--merge-output-format"));
+        job.merge_format = Some("mkv".to_string());
+        let args = build_download_args(&job, &settings, &work);
+        assert!(args.iter().any(|a| a == "--merge-output-format"));
     }
 }

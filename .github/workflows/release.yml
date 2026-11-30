@@ -66,21 +66,13 @@ jobs:
           releaseBody: |
             Windows build of Fetch.
 
-            ### What changed
-            - One icon source: every packaged icon (taskbar, installer, Start menu,
-              store tiles, android/ios) is regenerated from `icon-source.svg`.
-            - `LogoMark` in the app now uses the same geometry, colours and stroke as
-              the packaged icon, with a per-instance gradient id.
-            - Icon source paints an opaque teal base under the gradient, so a renderer
-              that cannot resolve `url(#g)` shows teal instead of black.
-            - `favicon.svg`, `favicon.png` and `apple-touch-icon.png` added and linked.
-            - `package-lock.json` resolved URLs point at `registry.npmjs.org` instead of
-              a private mirror, so `npm ci` works outside that network.
+            Bundles yt-dlp, FFmpeg/ffprobe and Deno as sidecars — no separate installs.
 
             ### Assets
             - `Fetch_*_x64-setup.exe` — NSIS installer (per-user install).
             - `Fetch_*_x64-portable.exe` — single executable, no install.
-            - Bundled sidecars: yt-dlp, FFmpeg/ffprobe, Deno.
+
+            Change notes are generated below from the commits since the previous tag.
           releaseDraft: false
           prerelease: false
           args: --config ci-override.json
@@ -104,3 +96,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: gh release view "$TAG" --json assets --jq '.assets[] | "\(.name)  \(.size) bytes"'
+
+      - name: Add generated change notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          body="$(gh api -X POST "repos/${{ github.repository }}/releases/generate-notes" \
+            -f tag_name="$TAG" --jq .body)"
+          gh release edit "$TAG" --notes "$body"
