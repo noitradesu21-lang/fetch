@@ -23,6 +23,8 @@
   --scrollbar: #cfd9d3;
   --skeleton-1: #e7ede9;
   --skeleton-2: #f2f6f3;
+  --zebra: rgba(23, 37, 33, 0.035);
+  --accent-text: #167253;
   --radius: 14px;
   --radius-sm: 10px;
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
@@ -59,6 +61,8 @@
   --scrollbar: #2c4036;
   --skeleton-1: #1c2b24;
   --skeleton-2: #23372d;
+  --zebra: rgba(255, 255, 255, 0.04);
+  --accent-text: #3ec492;
 }
 
 * {
@@ -625,7 +629,7 @@ button {
   padding: 3px 8px;
   border-radius: 6px;
   background: rgba(47, 156, 114, 0.12);
-  color: #167253;
+  color: var(--accent-text);
   font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
@@ -907,9 +911,9 @@ button {
 .selector-box code {
   padding: 9px 11px;
   border-radius: 8px;
-  background: #f2f6f3;
+  background: var(--panel-3);
   border: 1px solid var(--border-soft);
-  color: #167253;
+  color: var(--accent-text);
   font-size: 11px;
   word-break: break-all;
 }
@@ -953,7 +957,7 @@ button {
 }
 
 .raw-row:nth-child(even) {
-  background: rgba(23, 37, 33, 0.035);
+  background: var(--zebra);
 }
 
 /* ---------------- download bar ---------------- */
@@ -965,7 +969,7 @@ button {
   gap: 18px;
   padding: 16px;
   border-top: 1px solid var(--border-soft);
-  background: #f8fbf9;
+  background: var(--bg-soft);
 }
 
 .dest {
@@ -1087,7 +1091,7 @@ button {
   padding: 2px 6px;
   border-radius: 5px;
   background: rgba(47, 156, 114, 0.1);
-  color: #167253;
+  color: var(--accent-text);
   font-weight: 600;
   font-size: 9.5px;
   text-transform: uppercase;
@@ -1348,7 +1352,7 @@ button {
 
 .field code,
 .panel-note code {
-  color: #167253;
+  color: var(--accent-text);
   font-size: 10.5px;
 }
 
