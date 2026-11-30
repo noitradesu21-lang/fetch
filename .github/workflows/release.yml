@@ -104,6 +104,8 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          body="$(gh api -X POST "repos/${{ github.repository }}/releases/generate-notes" \
-            -f tag_name="$TAG" --jq .body)"
-          gh release edit "$TAG" --notes "$body"
+          gh release view "$TAG" --json body --jq .body > body.md
+          gh api -X POST "repos/${{ github.repository }}/releases/generate-notes" \
+            -f tag_name="$TAG" --jq .body > notes.md
+          printf '%s\n\n%s\n' "$(cat body.md)" "$(cat notes.md)" > merged.md
+          gh release edit "$TAG" --notes-file merged.md
