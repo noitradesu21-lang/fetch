@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
@@ -16,24 +17,39 @@ function base({ size = 18, ...props }: IconProps) {
   };
 }
 
-export const LogoMark = ({ size = 26 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden>
-    <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#fetchg)" />
-    <path
-      d="M16 8v11m0 0 4.2-4.2M16 19l-4.2-4.2M9 23.5h14"
-      stroke="#07110d"
-      strokeWidth="2.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <defs>
-      <linearGradient id="fetchg" x1="4" y1="3" x2="28" y2="29">
-        <stop stopColor="#6ee7b7" />
-        <stop offset="1" stopColor="#38bdf8" />
-      </linearGradient>
-    </defs>
-  </svg>
-);
+export const LogoMark = ({ size = 26 }: { size?: number }) => {
+  // Same geometry and colours as icon-source.svg (the source for every packaged
+  // icon), so the in-app mark and the taskbar/homescreen icon cannot drift.
+  // The flat teal rect is a fallback: without it a renderer that drops the
+  // gradient paints nothing and the mark reads as black.
+  const gradientId = useId();
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden>
+      <rect x="1" y="1" width="30" height="30" rx="8" fill="#5fd4d3" />
+      <rect x="1" y="1" width="30" height="30" rx="8" fill={`url(#${gradientId})`} />
+      <path
+        d="M16 7.5v11m0 0 4.4-4.4M16 18.5l-4.4-4.4M8.5 24h15"
+        stroke="#07110d"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <defs>
+        <linearGradient
+          id={gradientId}
+          x1="4"
+          y1="3"
+          x2="28"
+          y2="29"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#6ee7b7" />
+          <stop offset="1" stopColor="#38bdf8" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+};
 
 export const LinkIcon = (p: IconProps) => (
   <svg {...base(p)} aria-hidden>
