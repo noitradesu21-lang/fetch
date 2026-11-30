@@ -1,0 +1,71 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Fetch",
+  "version": "0.3.1",
+  "identifier": "app.fetch.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Fetch",
+        "width": 1180,
+        "height": 780,
+        "minWidth": 1000,
+        "minHeight": 640,
+        "resizable": true,
+        "center": true,
+        "theme": "Light"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost ws://localhost:1420 ws://localhost:1421"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "copyright": "Fetch. Bundles third-party tools under their own licenses; see THIRD_PARTY_NOTICES.",
+    "shortDescription": "Download video and audio with yt-dlp",
+    "longDescription": "Fetch is a desktop front end for yt-dlp. Paste a link, pick a quality, and get a playable file. Ships yt-dlp, FFmpeg and Deno as sidecars; no separate installs.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico"
+      }
+    },
+    "resources": {
+      "../bin/*": "bin/"
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNERUU3QjRCN0Y4NUNEMzUKUldRMXpZVi9TM3Z1UFNyK2libmZXQWwwZi9VNE1iOWs4YTAzS1owODRQR2ZRSVBQSXBBbjZlcW4K",
+      "endpoints": [
+        "https://dl.senipuy.my.id/updates/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}
