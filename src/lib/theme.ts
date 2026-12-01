@@ -1,11 +1,11 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
-/** Fetch uses a single pastel light theme: apply it once at startup. */
+/** Fetch uses a single pastel dark theme: apply it once at startup. */
 export function initTheme() {
-  document.documentElement.dataset.theme = "light";
+  document.documentElement.dataset.theme = "dark";
   try {
     void getCurrentWindow()
-      .setTheme("light")
+      .setTheme("dark")
       .catch(() => undefined);
   } catch {
     // Not running inside Tauri (web preview); CSS still applies.

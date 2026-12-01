@@ -1,33 +1,33 @@
 :root {
-  --bg: #e9eefb;
-  --bg-soft: #f4f6fd;
-  --panel: rgba(255, 255, 255, 0.72);
-  --panel-2: rgba(255, 255, 255, 0.5);
-  --panel-3: rgba(240, 244, 253, 0.72);
-  --border: rgba(30, 40, 70, 0.1);
-  --border-soft: rgba(30, 40, 70, 0.07);
-  --border-strong: rgba(30, 40, 70, 0.18);
-  --text: #171d2b;
-  --muted: #5d6a82;
-  --muted-2: #8a94a8;
+  --bg: #0d1017;
+  --bg-soft: #12151f;
+  --panel: rgba(26, 30, 44, 0.62);
+  --panel-2: rgba(32, 37, 54, 0.45);
+  --panel-3: rgba(34, 39, 57, 0.66);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text: #eef1f8;
+  --muted: #a7b0c4;
+  --muted-2: #7e889e;
   --accent: #fe7188;
   --accent-2: #ff8fa3;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(254, 113, 136, 0.12);
+  --accent-soft: rgba(254, 113, 136, 0.14);
   --accent-line: rgba(254, 113, 136, 0.3);
-  --danger: #e5484d;
-  --danger-ink: #b3353a;
-  --warn: #b07a1e;
-  --ok: #1d9e75;
-  --violet: #8b7cf0;
-  --scrollbar: rgba(30, 40, 70, 0.18);
-  --skeleton-1: #e3e9f6;
-  --skeleton-2: #eef2fa;
-  --zebra: rgba(30, 40, 70, 0.03);
-  --accent-text: #e04a68;
+  --danger: #ff8a8e;
+  --danger-ink: #ffc2c4;
+  --warn: #e8c07a;
+  --ok: #34d399;
+  --violet: #a78bfa;
+  --scrollbar: rgba(255, 255, 255, 0.16);
+  --skeleton-1: #171b28;
+  --skeleton-2: #1e2333;
+  --zebra: rgba(255, 255, 255, 0.04);
+  --accent-text: #ff8fa3;
   --radius: 20px;
   --radius-sm: 14px;
-  --shadow: 0 30px 80px -32px rgba(60, 70, 120, 0.35);
+  --shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.75);
   font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
   color: var(--text);
@@ -49,10 +49,10 @@ body,
 
 body {
   background:
-    radial-gradient(1000px 620px at 0% 0%, rgba(202, 234, 255, 0.95), transparent 62%),
-    radial-gradient(1000px 620px at 100% 0%, rgba(215, 201, 254, 0.95), transparent 62%),
-    radial-gradient(900px 620px at 0% 100%, rgba(252, 228, 242, 0.95), transparent 62%),
-    radial-gradient(900px 620px at 100% 100%, rgba(214, 253, 250, 0.95), transparent 62%),
+    radial-gradient(1000px 620px at 0% 0%, rgba(96, 165, 250, 0.2), transparent 62%),
+    radial-gradient(1000px 620px at 100% 0%, rgba(167, 139, 250, 0.2), transparent 62%),
+    radial-gradient(900px 620px at 0% 100%, rgba(244, 114, 182, 0.16), transparent 62%),
+    radial-gradient(900px 620px at 100% 100%, rgba(45, 212, 191, 0.16), transparent 62%),
     var(--bg);
   background-attachment: fixed;
   overflow: hidden;
@@ -1711,7 +1711,7 @@ button {
 /* ---------- iOS glass theme (reference: iOS-style invitations) ---------- */
 
 .sidebar {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.3));
+  background: linear-gradient(180deg, rgba(20, 24, 38, 0.72), rgba(15, 18, 29, 0.42));
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   border-right: 1px solid var(--border-soft);

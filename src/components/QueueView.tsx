@@ -69,7 +69,6 @@ export function QueueView({ jobs, onError }: Props) {
             <QueueIcon size={38} />
           </div>
           <h2>The queue is empty</h2>
-          <p>Add a link from New download. Jobs keep running while you browse.</p>
         </div>
       )}
 
