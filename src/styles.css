@@ -1,30 +1,30 @@
 :root {
-  --bg: #0e120c;
-  --bg-soft: #151b12;
-  --panel: rgba(28, 36, 24, 0.62);
-  --panel-2: rgba(34, 43, 29, 0.45);
-  --panel-3: rgba(36, 46, 31, 0.66);
-  --border: rgba(240, 232, 232, 0.1);
-  --border-soft: rgba(240, 232, 232, 0.06);
-  --border-strong: rgba(240, 232, 232, 0.18);
-  --text: #f0e8e8;
-  --muted: #b6c2ab;
-  --muted-2: #8fa184;
-  --accent: #8fab81;
-  --accent-2: #a8c49c;
-  --accent-ink: #10150d;
-  --accent-soft: rgba(143, 171, 129, 0.14);
-  --accent-line: rgba(143, 171, 129, 0.3);
-  --danger: #f5a19b;
-  --danger-ink: #f6cfcc;
-  --warn: #ecc9a3;
-  --ok: #acd8aa;
-  --violet: #e78f8e;
-  --scrollbar: rgba(240, 232, 232, 0.16);
-  --skeleton-1: #1a2115;
-  --skeleton-2: #232d1d;
-  --zebra: rgba(240, 232, 232, 0.04);
-  --accent-text: #a8c49c;
+  --bg: #170e0e;
+  --bg-soft: #1e1213;
+  --panel: rgba(37, 23, 23, 0.62);
+  --panel-2: rgba(44, 27, 27, 0.45);
+  --panel-3: rgba(49, 30, 30, 0.66);
+  --border: rgba(241, 204, 196, 0.1);
+  --border-soft: rgba(241, 204, 196, 0.06);
+  --border-strong: rgba(241, 204, 196, 0.18);
+  --text: #f1ccc4;
+  --muted: #9e847f;
+  --muted-2: #806965;
+  --accent: #e78e8f;
+  --accent-2: #ea9e9c;
+  --accent-ink: #1c1111;
+  --accent-soft: rgba(231, 142, 143, 0.14);
+  --accent-line: rgba(231, 142, 143, 0.3);
+  --danger: #f27777;
+  --danger-ink: #f1ccc4;
+  --warn: #ecadaa;
+  --ok: #efc1ba;
+  --violet: #c4797a;
+  --scrollbar: rgba(241, 204, 196, 0.16);
+  --skeleton-1: #201414;
+  --skeleton-2: #2a1a1a;
+  --zebra: rgba(241, 204, 196, 0.04);
+  --accent-text: #ea9e9c;
   --radius: 20px;
   --radius-sm: 14px;
   --shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.75);
@@ -49,9 +49,9 @@ body,
 
 body {
   background:
-    radial-gradient(1100px 680px at 92% -12%, rgba(143, 171, 129, 0.16), transparent 58%),
-    radial-gradient(900px 620px at -8% 108%, rgba(231, 143, 142, 0.12), transparent 55%),
-    radial-gradient(700px 520px at 55% 118%, rgba(96, 118, 72, 0.12), transparent 60%),
+    radial-gradient(1100px 680px at 92% -12%, rgba(231, 142, 143, 0.16), transparent 58%),
+    radial-gradient(900px 620px at -8% 108%, rgba(241, 204, 196, 0.1), transparent 55%),
+    radial-gradient(700px 520px at 55% 118%, rgba(150, 92, 93, 0.12), transparent 60%),
     var(--bg);
   background-attachment: fixed;
   overflow: hidden;
@@ -225,7 +225,7 @@ button {
   height: 8px;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 0 4px rgba(96, 118, 72, 0.12);
+  box-shadow: 0 0 0 4px rgba(205, 120, 121, 0.12);
   flex: none;
 }
 
@@ -293,7 +293,7 @@ button {
   font-weight: 650;
   font-size: 13.5px;
   transition: 0.15s ease;
-  box-shadow: 0 4px 12px rgba(96, 118, 72, 0.16);
+  box-shadow: 0 4px 12px rgba(205, 120, 121, 0.16);
 }
 
 .primary:hover:not(:disabled) {
@@ -389,8 +389,8 @@ button {
 }
 
 .url-bar:focus-within {
-  border-color: rgba(96, 118, 72, 0.5);
-  box-shadow: 0 0 0 4px rgba(96, 118, 72, 0.06), var(--shadow);
+  border-color: rgba(205, 120, 121, 0.5);
+  box-shadow: 0 0 0 4px rgba(205, 120, 121, 0.06), var(--shadow);
 }
 
 .url-icon {
@@ -516,8 +516,8 @@ button {
   display: grid;
   place-items: center;
   color: var(--accent);
-  background: linear-gradient(140deg, rgba(96, 118, 72, 0.12), rgba(143, 171, 129, 0.08));
-  border: 1px solid rgba(96, 118, 72, 0.18);
+  background: linear-gradient(140deg, rgba(205, 120, 121, 0.12), rgba(231, 142, 143, 0.08));
+  border: 1px solid rgba(205, 120, 121, 0.18);
 }
 
 .empty-state h2 {
@@ -601,7 +601,7 @@ button {
 .site-badge {
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(143, 171, 129, 0.12);
+  background: rgba(231, 142, 143, 0.12);
   color: var(--accent-text);
   font-size: 10.5px;
   font-weight: 600;
@@ -760,7 +760,7 @@ button {
 }
 
 .choice.selected {
-  border-color: rgba(96, 118, 72, 0.55);
+  border-color: rgba(205, 120, 121, 0.55);
   background: var(--accent-soft);
 }
 
@@ -798,7 +798,7 @@ button {
 }
 
 .mini-badge.smaller {
-  background: rgba(96, 118, 72, 0.1);
+  background: rgba(205, 120, 121, 0.1);
   color: var(--accent);
 }
 
@@ -810,7 +810,7 @@ button {
   height: 8px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(96, 118, 72, 0.12);
+  box-shadow: 0 0 0 4px rgba(205, 120, 121, 0.12);
 }
 
 .choice-grid {
@@ -992,7 +992,7 @@ button {
 
 .job-card.downloading,
 .job-card.merging {
-  border-color: rgba(96, 118, 72, 0.22);
+  border-color: rgba(205, 120, 121, 0.22);
 }
 
 .job-card.error {
@@ -1000,7 +1000,7 @@ button {
 }
 
 .job-card.done {
-  border-color: rgba(96, 118, 72, 0.2);
+  border-color: rgba(205, 120, 121, 0.2);
 }
 
 .job-thumb {
@@ -1063,7 +1063,7 @@ button {
 .kind-tag {
   padding: 2px 6px;
   border-radius: 5px;
-  background: rgba(143, 171, 129, 0.1);
+  background: rgba(231, 142, 143, 0.1);
   color: var(--accent-text);
   font-weight: 600;
   font-size: 9.5px;
@@ -1100,12 +1100,12 @@ button {
 
 .status-pill.downloading,
 .status-pill.merging {
-  background: rgba(96, 118, 72, 0.12);
+  background: rgba(205, 120, 121, 0.12);
   color: var(--accent);
 }
 
 .status-pill.done {
-  background: rgba(96, 118, 72, 0.12);
+  background: rgba(205, 120, 121, 0.12);
   color: var(--ok);
 }
 
@@ -1233,7 +1233,7 @@ button {
 
 .mini.accent {
   color: var(--accent);
-  border-color: rgba(96, 118, 72, 0.25);
+  border-color: rgba(205, 120, 121, 0.25);
 }
 
 .mini.danger:hover {
@@ -1314,7 +1314,7 @@ button {
 
 .field input:focus,
 .field select:focus {
-  border-color: rgba(96, 118, 72, 0.45);
+  border-color: rgba(205, 120, 121, 0.45);
 }
 
 .field small {
@@ -1401,7 +1401,7 @@ button {
 
 .health-dot.ok {
   background: var(--ok);
-  box-shadow: 0 0 0 4px rgba(96, 118, 72, 0.1);
+  box-shadow: 0 0 0 4px rgba(205, 120, 121, 0.1);
 }
 
 .health-dot.bad {
@@ -1493,7 +1493,7 @@ button {
 }
 
 .toast.ok {
-  border-color: rgba(96, 118, 72, 0.3);
+  border-color: rgba(205, 120, 121, 0.3);
 }
 
 .toast.ok svg {
@@ -1710,7 +1710,7 @@ button {
 /* ---------- iOS glass theme (reference: iOS-style invitations) ---------- */
 
 .sidebar {
-  background: linear-gradient(180deg, rgba(24, 31, 20, 0.72), rgba(18, 24, 15, 0.42));
+  background: linear-gradient(180deg, rgba(35, 21, 21, 0.72), rgba(25, 16, 16, 0.42));
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   border-right: 1px solid var(--border-soft);
