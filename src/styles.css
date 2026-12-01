@@ -1837,3 +1837,52 @@ button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* ---------------- portrait / narrow window ---------------- */
+
+@media (max-width: 560px) {
+  .main {
+    padding: 18px 14px 40px;
+  }
+  .sidebar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .brand span {
+    display: none;
+  }
+  .brand strong {
+    font-size: 17px;
+  }
+  .nav-item {
+    padding: 8px 10px;
+    font-size: 12.5px;
+    gap: 7px;
+  }
+  .format-group {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .group-label {
+    padding-top: 0;
+  }
+  .choice {
+    flex-basis: 150px;
+  }
+  .raw-table {
+    overflow-x: auto;
+  }
+  .raw-head,
+  .raw-row {
+    min-width: 430px;
+  }
+  .tool-row {
+    grid-template-columns: 16px 60px 110px minmax(0, 1fr) 18px;
+  }
+  .tool-row > * {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
