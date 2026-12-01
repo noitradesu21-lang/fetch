@@ -35,7 +35,7 @@ jobs:
           workspaces: "src-tauri -> target"
 
       - name: Install frontend dependencies
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
 
       - name: Fetch sidecars (yt-dlp, FFmpeg, Deno)
         shell: bash
