@@ -318,6 +318,17 @@ mod tests {
         assert!(verify_signature(b"tampered", sig).is_err());
     }
 
+
+    /// Manual release check: PORTABLE_FILE=/path/to.exe PORTABLE_SIG=<b64> cargo test -- --ignored
+    #[test]
+    #[ignore]
+    fn verifies_release_portable_signature() {
+        let file = std::env::var("PORTABLE_FILE").expect("PORTABLE_FILE not set");
+        let sig = std::env::var("PORTABLE_SIG").expect("PORTABLE_SIG not set");
+        let bytes = std::fs::read(&file).expect("could not read PORTABLE_FILE");
+        verify_signature(&bytes, &sig).expect("release signature did not verify");
+    }
+
     #[test]
     fn sibling_suffix_appends_to_full_name() {
         let exe = Path::new("C:/x/Fetch_0.3.6_x64-portable.exe");
