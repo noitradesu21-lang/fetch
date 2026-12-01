@@ -118,16 +118,6 @@ export default function App() {
           </button>
         </nav>
 
-        <div className="sidebar-foot">
-          <div className="foot-card">
-            <span className="foot-dot" />
-            <div>
-              <strong>yt-dlp engine</strong>
-              <span>Bundled · checked at launch</span>
-            </div>
-          </div>
-          <p className="foot-note">No telemetry. Files stay on this PC.</p>
-        </div>
       </aside>
 
       <main className="main">

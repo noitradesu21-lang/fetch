@@ -196,16 +196,6 @@ export function NewDownload({ settings, onQueued, onOpenQueue }: Props) {
             <DownloadIcon size={40} />
           </div>
           <h2>Paste link to begin.</h2>
-          <p>
-            Fetch reads the title, thumbnail and every available quality before
-            anything is downloaded. Nothing is fetched until you press Fetch.
-          </p>
-          <div className="chips">
-            <span className="chip">YouTube</span>
-            <span className="chip">Vimeo</span>
-            <span className="chip">SoundCloud</span>
-            <span className="chip">1,000+ sites</span>
-          </div>
         </div>
       )}
 

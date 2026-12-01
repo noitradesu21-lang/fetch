@@ -1,33 +1,33 @@
 :root {
-  --bg: #170e0e;
-  --bg-soft: #1e1213;
-  --panel: rgba(37, 23, 23, 0.62);
-  --panel-2: rgba(44, 27, 27, 0.45);
-  --panel-3: rgba(49, 30, 30, 0.66);
-  --border: rgba(241, 204, 196, 0.1);
-  --border-soft: rgba(241, 204, 196, 0.06);
-  --border-strong: rgba(241, 204, 196, 0.18);
-  --text: #f1ccc4;
-  --muted: #9e847f;
-  --muted-2: #806965;
-  --accent: #e78e8f;
-  --accent-2: #ea9e9c;
-  --accent-ink: #1c1111;
-  --accent-soft: rgba(231, 142, 143, 0.14);
-  --accent-line: rgba(231, 142, 143, 0.3);
-  --danger: #f27777;
-  --danger-ink: #f1ccc4;
-  --warn: #ecadaa;
-  --ok: #efc1ba;
-  --violet: #c4797a;
-  --scrollbar: rgba(241, 204, 196, 0.16);
-  --skeleton-1: #201414;
-  --skeleton-2: #2a1a1a;
-  --zebra: rgba(241, 204, 196, 0.04);
-  --accent-text: #ea9e9c;
+  --bg: #e9eefb;
+  --bg-soft: #f4f6fd;
+  --panel: rgba(255, 255, 255, 0.72);
+  --panel-2: rgba(255, 255, 255, 0.5);
+  --panel-3: rgba(240, 244, 253, 0.72);
+  --border: rgba(30, 40, 70, 0.1);
+  --border-soft: rgba(30, 40, 70, 0.07);
+  --border-strong: rgba(30, 40, 70, 0.18);
+  --text: #171d2b;
+  --muted: #5d6a82;
+  --muted-2: #8a94a8;
+  --accent: #fe7188;
+  --accent-2: #ff8fa3;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(254, 113, 136, 0.12);
+  --accent-line: rgba(254, 113, 136, 0.3);
+  --danger: #e5484d;
+  --danger-ink: #b3353a;
+  --warn: #b07a1e;
+  --ok: #1d9e75;
+  --violet: #8b7cf0;
+  --scrollbar: rgba(30, 40, 70, 0.18);
+  --skeleton-1: #e3e9f6;
+  --skeleton-2: #eef2fa;
+  --zebra: rgba(30, 40, 70, 0.03);
+  --accent-text: #e04a68;
   --radius: 20px;
   --radius-sm: 14px;
-  --shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.75);
+  --shadow: 0 30px 80px -32px rgba(60, 70, 120, 0.35);
   font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
   color: var(--text);
@@ -49,9 +49,10 @@ body,
 
 body {
   background:
-    radial-gradient(1100px 680px at 92% -12%, rgba(231, 142, 143, 0.16), transparent 58%),
-    radial-gradient(900px 620px at -8% 108%, rgba(241, 204, 196, 0.1), transparent 55%),
-    radial-gradient(700px 520px at 55% 118%, rgba(150, 92, 93, 0.12), transparent 60%),
+    radial-gradient(1000px 620px at 0% 0%, rgba(202, 234, 255, 0.95), transparent 62%),
+    radial-gradient(1000px 620px at 100% 0%, rgba(215, 201, 254, 0.95), transparent 62%),
+    radial-gradient(900px 620px at 0% 100%, rgba(252, 228, 242, 0.95), transparent 62%),
+    radial-gradient(900px 620px at 100% 100%, rgba(214, 253, 250, 0.95), transparent 62%),
     var(--bg);
   background-attachment: fixed;
   overflow: hidden;
@@ -225,7 +226,7 @@ button {
   height: 8px;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 0 4px rgba(205, 120, 121, 0.12);
+  box-shadow: 0 0 0 4px rgba(254, 113, 136, 0.12);
   flex: none;
 }
 
@@ -293,7 +294,7 @@ button {
   font-weight: 650;
   font-size: 13.5px;
   transition: 0.15s ease;
-  box-shadow: 0 4px 12px rgba(205, 120, 121, 0.16);
+  box-shadow: 0 4px 12px rgba(254, 113, 136, 0.16);
 }
 
 .primary:hover:not(:disabled) {
@@ -389,8 +390,8 @@ button {
 }
 
 .url-bar:focus-within {
-  border-color: rgba(205, 120, 121, 0.5);
-  box-shadow: 0 0 0 4px rgba(205, 120, 121, 0.06), var(--shadow);
+  border-color: rgba(254, 113, 136, 0.5);
+  box-shadow: 0 0 0 4px rgba(254, 113, 136, 0.06), var(--shadow);
 }
 
 .url-icon {
@@ -516,8 +517,8 @@ button {
   display: grid;
   place-items: center;
   color: var(--accent);
-  background: linear-gradient(140deg, rgba(205, 120, 121, 0.12), rgba(231, 142, 143, 0.08));
-  border: 1px solid rgba(205, 120, 121, 0.18);
+  background: linear-gradient(140deg, rgba(254, 113, 136, 0.12), rgba(254, 113, 136, 0.08));
+  border: 1px solid rgba(254, 113, 136, 0.18);
 }
 
 .empty-state h2 {
@@ -601,7 +602,7 @@ button {
 .site-badge {
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(231, 142, 143, 0.12);
+  background: rgba(254, 113, 136, 0.12);
   color: var(--accent-text);
   font-size: 10.5px;
   font-weight: 600;
@@ -760,7 +761,7 @@ button {
 }
 
 .choice.selected {
-  border-color: rgba(205, 120, 121, 0.55);
+  border-color: rgba(254, 113, 136, 0.55);
   background: var(--accent-soft);
 }
 
@@ -798,7 +799,7 @@ button {
 }
 
 .mini-badge.smaller {
-  background: rgba(205, 120, 121, 0.1);
+  background: rgba(254, 113, 136, 0.1);
   color: var(--accent);
 }
 
@@ -810,7 +811,7 @@ button {
   height: 8px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(205, 120, 121, 0.12);
+  box-shadow: 0 0 0 4px rgba(254, 113, 136, 0.12);
 }
 
 .choice-grid {
@@ -992,7 +993,7 @@ button {
 
 .job-card.downloading,
 .job-card.merging {
-  border-color: rgba(205, 120, 121, 0.22);
+  border-color: rgba(254, 113, 136, 0.22);
 }
 
 .job-card.error {
@@ -1000,7 +1001,7 @@ button {
 }
 
 .job-card.done {
-  border-color: rgba(205, 120, 121, 0.2);
+  border-color: rgba(254, 113, 136, 0.2);
 }
 
 .job-thumb {
@@ -1063,7 +1064,7 @@ button {
 .kind-tag {
   padding: 2px 6px;
   border-radius: 5px;
-  background: rgba(231, 142, 143, 0.1);
+  background: rgba(254, 113, 136, 0.1);
   color: var(--accent-text);
   font-weight: 600;
   font-size: 9.5px;
@@ -1100,12 +1101,12 @@ button {
 
 .status-pill.downloading,
 .status-pill.merging {
-  background: rgba(205, 120, 121, 0.12);
+  background: rgba(254, 113, 136, 0.12);
   color: var(--accent);
 }
 
 .status-pill.done {
-  background: rgba(205, 120, 121, 0.12);
+  background: rgba(254, 113, 136, 0.12);
   color: var(--ok);
 }
 
@@ -1233,7 +1234,7 @@ button {
 
 .mini.accent {
   color: var(--accent);
-  border-color: rgba(205, 120, 121, 0.25);
+  border-color: rgba(254, 113, 136, 0.25);
 }
 
 .mini.danger:hover {
@@ -1314,7 +1315,7 @@ button {
 
 .field input:focus,
 .field select:focus {
-  border-color: rgba(205, 120, 121, 0.45);
+  border-color: rgba(254, 113, 136, 0.45);
 }
 
 .field small {
@@ -1401,7 +1402,7 @@ button {
 
 .health-dot.ok {
   background: var(--ok);
-  box-shadow: 0 0 0 4px rgba(205, 120, 121, 0.1);
+  box-shadow: 0 0 0 4px rgba(254, 113, 136, 0.1);
 }
 
 .health-dot.bad {
@@ -1493,7 +1494,7 @@ button {
 }
 
 .toast.ok {
-  border-color: rgba(205, 120, 121, 0.3);
+  border-color: rgba(254, 113, 136, 0.3);
 }
 
 .toast.ok svg {
@@ -1710,7 +1711,7 @@ button {
 /* ---------- iOS glass theme (reference: iOS-style invitations) ---------- */
 
 .sidebar {
-  background: linear-gradient(180deg, rgba(35, 21, 21, 0.72), rgba(25, 16, 16, 0.42));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.3));
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   border-right: 1px solid var(--border-soft);
