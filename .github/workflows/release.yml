@@ -26,7 +26,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -35,7 +34,19 @@ jobs:
           workspaces: "src-tauri -> target"
 
       - name: Install frontend dependencies
-        run: npm install --no-audit --no-fund
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f package-lock.json
+          if ! npm install --no-audit --no-fund; then
+            {
+              echo "### npm install failed"
+              echo '```'
+              tail -n 80 "$(npm config get cache)"/_logs/*.log 2>/dev/null || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       - name: Fetch sidecars (yt-dlp, FFmpeg, Deno)
         shell: bash
