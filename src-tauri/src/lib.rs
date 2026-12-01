@@ -62,30 +62,56 @@ async fn fetch_formats(state: State<'_, AppState>, url: String) -> Result<VideoI
 }
 
 #[tauri::command]
-fn probe_binaries() -> Vec<ToolStatus> {
-    sidecar::probe_all()
+async fn probe_binaries() -> Vec<ToolStatus> {
+    // Spawns --version for four tools; keep it off the main thread so the
+    // window does not stutter when Settings opens.
+    tauri::async_runtime::spawn_blocking(sidecar::probe_all)
+        .await
+        .unwrap_or_default()
 }
 
 #[tauri::command]
-fn engine_status(state: State<'_, AppState>) -> EngineStatus {
+async fn engine_status(state: State<'_, AppState>) -> EngineStatus {
     let settings = state
         .0
         .settings
         .lock()
         .map(|s| s.clone())
         .unwrap_or_default();
-    updater::status(&settings)
+    let channel = settings.engine_channel.clone();
+    match tauri::async_runtime::spawn_blocking(move || updater::status(&settings)).await {
+        Ok(result) => result,
+        Err(error) => EngineStatus {
+            version: None,
+            path: None,
+            channel,
+            latest_tag: None,
+            update_available: false,
+            error: Some(format!("Engine check failed: {error}")),
+        },
+    }
 }
 
 #[tauri::command]
-fn check_engine_update(state: State<'_, AppState>) -> EngineStatus {
+async fn check_engine_update(state: State<'_, AppState>) -> EngineStatus {
     let settings = state
         .0
         .settings
         .lock()
         .map(|s| s.clone())
         .unwrap_or_default();
-    updater::check(&settings)
+    let channel = settings.engine_channel.clone();
+    match tauri::async_runtime::spawn_blocking(move || updater::check(&settings)).await {
+        Ok(result) => result,
+        Err(error) => EngineStatus {
+            version: None,
+            path: None,
+            channel,
+            latest_tag: None,
+            update_available: false,
+            error: Some(format!("Engine update check failed: {error}")),
+        },
+    }
 }
 
 #[tauri::command]
@@ -108,8 +134,18 @@ fn portable_status() -> PortableStatus {
 }
 
 #[tauri::command]
-fn check_portable_update() -> PortableStatus {
-    portable_update::check()
+async fn check_portable_update() -> PortableStatus {
+    // Fetches the manifest over the network; keep it off the main thread.
+    match tauri::async_runtime::spawn_blocking(portable_update::check).await {
+        Ok(result) => result,
+        Err(error) => PortableStatus {
+            portable: portable_update::is_portable(),
+            version: env!("CARGO_PKG_VERSION").to_string(),
+            latest_version: None,
+            update_available: false,
+            error: Some(format!("Portable update check failed: {error}")),
+        },
+    }
 }
 
 #[tauri::command]
