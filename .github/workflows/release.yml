@@ -41,17 +41,16 @@ jobs:
         shell: bash
         run: bash scripts/setup-dev.sh
 
-      - name: Build config override
+      - name: Require the updater signing key
         shell: bash
         env:
           KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
-          if [ -n "$KEY" ]; then
-            echo '{"bundle":{"createUpdaterArtifacts":true}}' > ci-override.json
-            echo "updater artifacts: signed"
-          else
-            echo '{"bundle":{"createUpdaterArtifacts":false}}' > ci-override.json
-            echo "updater artifacts: skipped (no TAURI_SIGNING_PRIVATE_KEY secret)"
+          if [ -z "$KEY" ]; then
+            echo "::error::TAURI_SIGNING_PRIVATE_KEY is not set. The updater endpoint is" \
+                 "latest.json on this repo's latest release, so the build must be signed." \
+                 "Add the secret, then re-run." >&2
+            exit 1
           fi
 
       - name: Build and publish release
@@ -75,7 +74,7 @@ jobs:
             Change notes are generated below from the commits since the previous tag.
           releaseDraft: false
           prerelease: false
-          args: --config ci-override.json
+          includeUpdaterJson: true
 
       - name: Upload portable executable
         shell: bash
