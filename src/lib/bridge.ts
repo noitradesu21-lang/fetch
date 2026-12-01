@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   EngineStatus,
+  PortableStatus,
   Job,
   Settings,
   ToolStatus,
@@ -57,6 +58,18 @@ export async function checkEngineUpdate(): Promise<EngineStatus> {
 
 export async function applyEngineUpdate(): Promise<EngineStatus> {
   return invoke<EngineStatus>("apply_engine_update");
+}
+
+export async function portableStatus(): Promise<PortableStatus> {
+  return invoke<PortableStatus>("portable_status");
+}
+
+export async function checkPortableUpdate(): Promise<PortableStatus> {
+  return invoke<PortableStatus>("check_portable_update");
+}
+
+export async function applyPortableUpdate(): Promise<PortableStatus> {
+  return invoke<PortableStatus>("apply_portable_update");
 }
 
 export async function listJobs(): Promise<Job[]> {
@@ -254,6 +267,24 @@ export const mockApi = {
     path: "bin/yt-dlp",
     channel: "nightly",
     latestTag: "2026.11.24.232653",
+    updateAvailable: false,
+  }),
+  portableStatus: async (): Promise<PortableStatus> => ({
+    portable: false,
+    version: "0.3.7",
+    latestVersion: null,
+    updateAvailable: false,
+  }),
+  checkPortableUpdate: async (): Promise<PortableStatus> => ({
+    portable: false,
+    version: "0.3.7",
+    latestVersion: null,
+    updateAvailable: false,
+  }),
+  applyPortableUpdate: async (): Promise<PortableStatus> => ({
+    portable: false,
+    version: "0.3.7",
+    latestVersion: null,
     updateAvailable: false,
   }),
   checkEngineUpdate: async (): Promise<EngineStatus> => ({

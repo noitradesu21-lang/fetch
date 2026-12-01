@@ -99,6 +99,25 @@ jobs:
           cp "$src" "Fetch_${version}_x64-portable.exe"
           gh release upload "$TAG" "Fetch_${version}_x64-portable.exe" --clobber
 
+      - name: Publish portable update manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          file="Fetch_${version}_x64-portable.exe"
+          npx tauri signer sign "$file"
+          export V="$version"
+          export U="https://github.com/${{ github.repository }}/releases/download/${TAG}/${file}"
+          export S="$(sha256sum "$file" | cut -d' ' -f1)"
+          export G="$(cat "$file.sig")"
+          node -e "const fs=require('fs');fs.writeFileSync('portable.json',JSON.stringify({version:process.env.V,url:process.env.U,sha256:process.env.S,signature:process.env.G},null,2))"
+          gh release upload "$TAG" portable.json --clobber
+
       - name: Verify release assets
         shell: bash
         env:

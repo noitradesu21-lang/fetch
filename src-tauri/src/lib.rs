@@ -1,4 +1,5 @@
 pub mod jobs;
+pub mod portable_update;
 pub mod paths;
 pub mod settings;
 pub mod sidecar;
@@ -11,6 +12,7 @@ use tauri::{AppHandle, State};
 use jobs::{Inner, Job, JobSpec, VideoInfo};
 use settings::Settings;
 use sidecar::ToolStatus;
+use portable_update::PortableStatus;
 use updater::EngineStatus;
 
 pub struct AppState(pub Arc<Inner>);
@@ -101,6 +103,24 @@ async fn apply_engine_update(state: State<'_, AppState>) -> Result<EngineStatus,
 }
 
 #[tauri::command]
+fn portable_status() -> PortableStatus {
+    portable_update::status()
+}
+
+#[tauri::command]
+fn check_portable_update() -> PortableStatus {
+    portable_update::check()
+}
+
+#[tauri::command]
+async fn apply_portable_update(app: AppHandle) -> Result<PortableStatus, String> {
+    match tauri::async_runtime::spawn_blocking(move || portable_update::apply(&app)).await {
+        Ok(result) => result,
+        Err(error) => Err(format!("Portable update task failed: {error}")),
+    }
+}
+
+#[tauri::command]
 fn list_jobs(state: State<'_, AppState>) -> Vec<Job> {
     state
         .0
@@ -147,6 +167,7 @@ fn clear_finished(state: State<'_, AppState>, app: AppHandle) {
 pub fn run() {
     let _ = paths::ensure_dirs();
     updater::startup_rollback();
+    portable_update::startup_cleanup();
 
     let settings = settings::load();
     let jobs = jobs::load_jobs();
@@ -165,6 +186,9 @@ pub fn run() {
             engine_status,
             check_engine_update,
             apply_engine_update,
+            portable_status,
+            check_portable_update,
+            apply_portable_update,
             list_jobs,
             enqueue_job,
             pause_job,

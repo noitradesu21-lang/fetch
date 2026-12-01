@@ -1,5 +1,5 @@
 import * as bridge from "./bridge";
-import type { EngineStatus, Job, Settings, ToolStatus, VideoInfo } from "../types";
+import type { EngineStatus, Job, PortableStatus, Settings, ToolStatus, VideoInfo } from "../types";
 
 export const isTauri = bridge.isTauri;
 export type { JobSpec } from "./bridge";
@@ -30,6 +30,18 @@ export async function checkEngineUpdate(): Promise<EngineStatus> {
 
 export async function applyEngineUpdate(): Promise<EngineStatus> {
   return isTauri ? bridge.applyEngineUpdate() : bridge.mockApi.applyEngineUpdate();
+}
+
+export async function portableStatus(): Promise<PortableStatus> {
+  return isTauri ? bridge.portableStatus() : bridge.mockApi.portableStatus();
+}
+
+export async function checkPortableUpdate(): Promise<PortableStatus> {
+  return isTauri ? bridge.checkPortableUpdate() : bridge.mockApi.checkPortableUpdate();
+}
+
+export async function applyPortableUpdate(): Promise<PortableStatus> {
+  return isTauri ? bridge.applyPortableUpdate() : bridge.mockApi.applyPortableUpdate();
 }
 
 export async function listJobs(): Promise<Job[]> {

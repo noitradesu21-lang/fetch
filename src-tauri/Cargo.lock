@@ -865,7 +865,9 @@ dependencies = [
 name = "fetch"
 version = "0.3.6"
 dependencies = [
+ "base64 0.22.1",
  "dirs 5.0.1",
+ "minisign-verify",
  "serde",
  "serde_json",
  "sha2 0.10.9",

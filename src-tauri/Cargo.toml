@@ -25,6 +25,8 @@ sha2 = "0.10"
 ureq = { version = "2.12", features = ["json"] }
 uuid = { version = "1", features = ["v4"] }
 dirs = "5"
+base64 = "0.22"
+minisign-verify = "0.3"
 
 [profile.dev]
 incremental = true

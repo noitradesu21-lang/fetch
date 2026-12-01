@@ -120,6 +120,14 @@ export interface ToolStatus {
   error?: string | null;
 }
 
+export interface PortableStatus {
+  portable: boolean;
+  version: string;
+  latestVersion?: string | null;
+  updateAvailable?: boolean;
+  error?: string | null;
+}
+
 export interface EngineStatus {
   version: string | null;
   path: string | null;
