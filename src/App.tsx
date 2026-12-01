@@ -10,12 +10,9 @@ import {
   CheckIcon,
   DownloadIcon,
   LogoMark,
-  MoonIcon,
   QueueIcon,
   SettingsIcon,
-  SunIcon,
 } from "./components/Icons";
-import { useTheme } from "./lib/theme";
 
 type View = "new" | "queue" | "settings";
 
@@ -26,7 +23,6 @@ interface Toast {
 
 export default function App() {
   const [view, setView] = useState<View>("new");
-  const { resolved, setTheme } = useTheme();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -123,15 +119,6 @@ export default function App() {
         </nav>
 
         <div className="sidebar-foot">
-          <button
-            className="theme-toggle"
-            type="button"
-            onClick={() => setTheme(resolved === "dark" ? "light" : "dark")}
-            aria-label={resolved === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          >
-            {resolved === "dark" ? <SunIcon size={15} /> : <MoonIcon size={15} />}
-            <span>{resolved === "dark" ? "Light mode" : "Dark mode"}</span>
-          </button>
           <div className="foot-card">
             <span className="foot-dot" />
             <div>

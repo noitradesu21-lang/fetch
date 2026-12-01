@@ -210,3 +210,162 @@ pub fn install_bundled(app: &tauri::AppHandle) {
         }
     }
 }
+
+// ---------------------------------------------------------------------------
+// First-run sidecar bootstrap (portable builds)
+//
+// The portable exe ships alone, so on Windows any sidecar missing from
+// bin_dir is downloaded here at startup: pinned versions, SHA-256 verified,
+// the same assets scripts/setup-dev.sh installs for development. Existing
+// files are never overwritten (the engine updater owns yt-dlp refreshes).
+// ---------------------------------------------------------------------------
+
+const YTDLP_URL: &str =
+    "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/download/2026.11.24.232653/yt-dlp.exe";
+const YTDLP_SHA: &str = "8c794d80c1be71cc70108cd3e02de6288b92c8c64e961edde96ba3fed4b6f8b0";
+const FFMPEG_URL: &str = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-29-12-41/ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip";
+const FFMPEG_SHA: &str = "5f152750d3d12fe64f80c370be7b20846f5fb1f623e5fd114f3529fd21b31361";
+const DENO_URL: &str =
+    "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip";
+const DENO_SHA: &str = "cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf";
+
+fn bootstrap_fetch(url: &str) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let response = ureq::get(url)
+        .set("User-Agent", "Fetch (sidecar bootstrap)")
+        .timeout(std::time::Duration::from_secs(600))
+        .call()
+        .map_err(|e| format!("download failed: {e}"))?;
+    let mut reader = response.into_reader().take(400 * 1024 * 1024);
+    let mut buffer = Vec::new();
+    reader
+        .read_to_end(&mut buffer)
+        .map_err(|e| format!("download interrupted: {e}"))?;
+    if buffer.is_empty() {
+        return Err("downloaded an empty file".to_string());
+    }
+    Ok(buffer)
+}
+
+fn bootstrap_sha256(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hasher = Sha256::new();
+    hasher.update(bytes);
+    hasher
+        .finalize()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+fn bootstrap_download_verified(url: &str, expected_sha: &str) -> Result<Vec<u8>, String> {
+    let bytes = bootstrap_fetch(url)?;
+    let actual = bootstrap_sha256(&bytes);
+    if !actual.eq_ignore_ascii_case(expected_sha) {
+        return Err(format!(
+            "checksum mismatch (expected {expected_sha}, got {actual})"
+        ));
+    }
+    Ok(bytes)
+}
+
+fn ffmpeg_entry_wanted(name: &str) -> bool {
+    let normalized = name.replace('\\', "/");
+    let Some((_, rest)) = normalized.split_once("/bin/") else {
+        return false;
+    };
+    !rest.contains('/')
+        && (rest == "ffmpeg.exe" || rest == "ffprobe.exe" || rest.ends_with(".dll"))
+}
+
+fn deno_entry_wanted(name: &str) -> bool {
+    name.replace('\\', "/").ends_with("deno.exe")
+}
+
+fn bootstrap_extract(
+    bytes: &[u8],
+    wanted: fn(&str) -> bool,
+    dest: &Path,
+) -> Result<(), String> {
+    use std::io::Read;
+    let reader = std::io::Cursor::new(bytes);
+    let mut archive = zip::ZipArchive::new(reader).map_err(|e| e.to_string())?;
+    for i in 0..archive.len() {
+        let mut file = archive.by_index(i).map_err(|e| e.to_string())?;
+        if file.is_dir() {
+            continue;
+        }
+        let name = file.name().to_string();
+        if !wanted(&name) {
+            continue;
+        }
+        let base = name
+            .replace('\\', "/")
+            .rsplit('/')
+            .next()
+            .unwrap_or(&name)
+            .to_string();
+        let target = dest.join(&base);
+        if target.exists() {
+            continue;
+        }
+        let mut buf = Vec::new();
+        file.read_to_end(&mut buf).map_err(|e| e.to_string())?;
+        std::fs::write(&target, &buf).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Download any missing sidecars into bin_dir. Best effort: failures are
+/// retried on the next launch, and the tools panel shows what is missing.
+pub fn ensure_sidecars() {
+    if !cfg!(windows) {
+        return;
+    }
+    let bin = paths::bin_dir();
+    if std::fs::create_dir_all(&bin).is_err() {
+        return;
+    }
+
+    if !bin.join("yt-dlp.exe").is_file() {
+        if let Ok(bytes) = bootstrap_download_verified(YTDLP_URL, YTDLP_SHA) {
+            let _ = std::fs::write(bin.join("yt-dlp.exe"), &bytes);
+        }
+    }
+
+    if !bin.join("ffmpeg.exe").is_file() || !bin.join("ffprobe.exe").is_file() {
+        if let Ok(bytes) = bootstrap_download_verified(FFMPEG_URL, FFMPEG_SHA) {
+            let _ = bootstrap_extract(&bytes, ffmpeg_entry_wanted, &bin);
+        }
+    }
+
+    if !bin.join("deno.exe").is_file() {
+        if let Ok(bytes) = bootstrap_download_verified(DENO_URL, DENO_SHA) {
+            let _ = bootstrap_extract(&bytes, deno_entry_wanted, &bin);
+        }
+    }
+}
+
+#[cfg(test)]
+mod bootstrap_tests {
+    use super::*;
+
+    #[test]
+    fn picks_ffmpeg_bin_entries() {
+        assert!(ffmpeg_entry_wanted(
+            "ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1/bin/ffmpeg.exe"
+        ));
+        assert!(ffmpeg_entry_wanted("x/bin/ffprobe.exe"));
+        assert!(ffmpeg_entry_wanted("x/bin/avcodec-62.dll"));
+        assert!(!ffmpeg_entry_wanted("x/doc/readme.txt"));
+        assert!(!ffmpeg_entry_wanted("x/bin/sub/ffmpeg.exe"));
+        assert!(!ffmpeg_entry_wanted("ffmpeg.exe"));
+    }
+
+    #[test]
+    fn picks_deno_entry() {
+        assert!(deno_entry_wanted("deno.exe"));
+        assert!(deno_entry_wanted("deno/deno.exe"));
+        assert!(!deno_entry_wanted("deno/README.md"));
+    }
+}

@@ -19,7 +19,7 @@
         "minHeight": 640,
         "resizable": true,
         "center": true,
-        "theme": "Light"
+        "theme": "Dark"
       }
     ],
     "security": {
@@ -28,9 +28,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "nsis"
-    ],
+    "targets": [],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -41,31 +39,9 @@
     "copyright": "Fetch. Bundles third-party tools under their own licenses; see THIRD_PARTY_NOTICES.",
     "shortDescription": "Download video and audio with yt-dlp",
     "longDescription": "Fetch is a desktop front end for yt-dlp. Paste a link, pick a quality, and get a playable file. Ships yt-dlp, FFmpeg and Deno as sidecars; no separate installs.",
-    "windows": {
-      "webviewInstallMode": {
-        "type": "downloadBootstrapper",
-        "silent": true
-      },
-      "nsis": {
-        "installMode": "currentUser",
-        "displayLanguageSelector": false,
-        "installerIcon": "icons/icon.ico"
-      }
-    },
     "resources": {
       "../bin/*": "bin/"
     },
-    "createUpdaterArtifacts": true
-  },
-  "plugins": {
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDYxRDI5MkI1Mzk4OUFDODEKUldTQnJJazV0WkxTWVM2Rk05eVdjaGRBaXN0YmtEMkFzcUZ5ajJPSWk0VUZ3SEtIYVhUNUY5Q3AK",
-      "endpoints": [
-        "https://github.com/noitradesu21-lang/fetch/releases/latest/download/latest.json"
-      ],
-      "windows": {
-        "installMode": "passive"
-      }
-    }
+    "createUpdaterArtifacts": false
   }
 }

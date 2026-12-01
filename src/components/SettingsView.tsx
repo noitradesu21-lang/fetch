@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { EngineStatus, Settings, ToolStatus } from "../types";
 import { getVersion } from "@tauri-apps/api/app";
-import { relaunch } from "@tauri-apps/plugin-process";
-import { check, type Update } from "@tauri-apps/plugin-updater";
-import { useTheme } from "../lib/theme";
 import {
   applyEngineUpdate,
   applyPortableUpdate,
   checkEngineUpdate,
   checkPortableUpdate,
-  portableStatus,
   engineStatus,
   pickFolder,
   probeBinaries,
@@ -23,7 +19,6 @@ import {
   RefreshIcon,
   SettingsIcon,
   ShieldIcon,
-  SunIcon,
 } from "./Icons";
 
 interface Props {
@@ -42,14 +37,10 @@ export function SettingsView({ settings, onSaved, onError }: Props) {
   const [engineBusy, setEngineBusy] = useState<"check" | "apply" | null>(null);
   const [engineNote, setEngineNote] = useState<string | null>(null);
   const [appVersion, setAppVersion] = useState("");
-  const [appUpdate, setAppUpdate] = useState<Update | null>(null);
   const [appBusy, setAppBusy] = useState<"check" | "install" | null>(null);
-  const [appProgress, setAppProgress] = useState<{ done: number; total: number } | null>(null);
   const [appNote, setAppNote] = useState<string | null>(null);
-  const [portable, setPortable] = useState(false);
   const [portableLatest, setPortableLatest] = useState<string | null>(null);
   const autoChecked = useRef(false);
-  const { theme, setTheme } = useTheme();
 
   useEffect(() => {
     setDraft(settings);
@@ -165,24 +156,12 @@ export function SettingsView({ settings, onSaved, onError }: Props) {
     setAppBusy("check");
     if (!quiet) setAppNote(null);
     try {
-      const p = await portableStatus().catch(() => null);
-      if (p?.portable) {
-        setPortable(true);
-        const status = await checkPortableUpdate();
-        setPortableLatest(status.updateAvailable ? (status.latestVersion ?? null) : null);
-        if (status.error) {
-          if (!quiet) setAppNote(status.error);
-        } else if (status.updateAvailable) {
-          setAppNote(`Fetch ${status.latestVersion} is available.`);
-        } else if (!quiet) {
-          setAppNote("Fetch is up to date.");
-        }
-        return;
-      }
-      const update = await check();
-      setAppUpdate(update);
-      if (update) {
-        setAppNote(`Fetch ${update.version} is available.`);
+      const status = await checkPortableUpdate();
+      setPortableLatest(status.updateAvailable ? (status.latestVersion ?? null) : null);
+      if (status.error) {
+        if (!quiet) setAppNote(status.error);
+      } else if (status.updateAvailable) {
+        setAppNote(`Fetch ${status.latestVersion} is available.`);
       } else if (!quiet) {
         setAppNote("Fetch is up to date.");
       }
@@ -196,40 +175,16 @@ export function SettingsView({ settings, onSaved, onError }: Props) {
   }
 
   async function handleAppInstall() {
-    if (portable) {
-      if (!portableLatest) return;
-      setAppBusy("install");
-      setAppNote("Downloading and verifying the update… Fetch will restart.");
-      try {
-        await applyPortableUpdate();
-        // Only reached when no swap happened (already current); on a real
-        // update the app exits and relaunches itself.
-        setAppBusy(null);
-        setPortableLatest(null);
-        setAppNote("Fetch is up to date.");
-      } catch (err) {
-        setAppBusy(null);
-        setAppNote(String(err instanceof Error ? err.message : err).replace(/^Error:\s*/, ""));
-      }
-      return;
-    }
-    if (!appUpdate) return;
+    if (!portableLatest) return;
     setAppBusy("install");
-    setAppProgress({ done: 0, total: 0 });
-    setAppNote("Downloading and verifying the update…");
+    setAppNote("Downloading and verifying the update… Fetch will restart.");
     try {
-      let done = 0;
-      let total = 0;
-      await appUpdate.downloadAndInstall((event) => {
-        if (event.event === "Started") {
-          total = event.data.contentLength ?? 0;
-        } else if (event.event === "Progress") {
-          done += event.data.chunkLength;
-        }
-        setAppProgress({ done, total });
-      });
-      setAppNote("Update installed. Restarting Fetch…");
-      await relaunch();
+      await applyPortableUpdate();
+      // Only reached when no swap happened (already current); on a real
+      // update the app exits and relaunches itself.
+      setAppBusy(null);
+      setPortableLatest(null);
+      setAppNote("Fetch is up to date.");
     } catch (err) {
       setAppBusy(null);
       setAppNote(String(err instanceof Error ? err.message : err).replace(/^Error:\s*/, ""));
@@ -250,25 +205,6 @@ export function SettingsView({ settings, onSaved, onError }: Props) {
       </header>
 
       <div className="settings-grid">
-        <section className="panel">
-          <h2>
-            <SunIcon size={17} /> Appearance
-          </h2>
-          <div className="segmented" role="group" aria-label="Theme">
-            {(["system", "light", "dark"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                className={`seg ${theme === option ? "active" : ""}`}
-                onClick={() => setTheme(option)}
-              >
-                {option === "system" ? "System" : option === "light" ? "Light" : "Dark"}
-              </button>
-            ))}
-          </div>
-          <p className="panel-note">System follows Windows. The choice applies immediately.</p>
-        </section>
-
         <section className="panel">
           <h2>
             <FolderIcon size={17} /> Downloads
@@ -393,23 +329,12 @@ export function SettingsView({ settings, onSaved, onError }: Props) {
               <span className="label">Fetch</span>
               <div className="engine-version mono">{appVersion || "…"}</div>
             </div>
-            <span className={`health-dot ${appUpdate || portableLatest ? "bad" : "ok"}`} />
+            <span className={`health-dot ${portableLatest ? "bad" : "ok"}`} />
           </div>
           <p className="panel-note">
             Updates are signed and verified before they install. Fetch checks automatically when
             it starts.
           </p>
-          {appProgress && appBusy === "install" && (
-            <div className="engine-note">
-              {appProgress.total
-                ? `${Math.round((appProgress.done / appProgress.total) * 100)}% of ${(
-                    appProgress.total /
-                    1024 /
-                    1024
-                  ).toFixed(1)} MB`
-                : "Starting download…"}
-            </div>
-          )}
           <div className="button-row">
             <button
               className="ghost"
@@ -419,9 +344,9 @@ export function SettingsView({ settings, onSaved, onError }: Props) {
               <RefreshIcon size={15} />
               {appBusy === "check" ? "Checking…" : "Check for updates"}
             </button>
-            {(appUpdate || portableLatest) && appBusy !== "install" && (
+            {portableLatest && appBusy !== "install" && (
               <button className="primary" onClick={() => void handleAppInstall()}>
-                Update to {appUpdate?.version ?? portableLatest}
+                Update to {portableLatest}
               </button>
             )}
           </div>

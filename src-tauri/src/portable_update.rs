@@ -193,9 +193,6 @@ fn sibling_with_suffix(exe: &Path, suffix: &str) -> PathBuf {
 
 pub fn check() -> PortableStatus {
     let mut current = base_status();
-    if !current.portable {
-        return current;
-    }
     match fetch_manifest() {
         Ok(manifest) => {
             current.update_available = version_newer(&manifest.version, CURRENT_VERSION);
@@ -207,9 +204,6 @@ pub fn check() -> PortableStatus {
 }
 
 pub fn apply(app: &AppHandle) -> Result<PortableStatus, String> {
-    if !is_portable() {
-        return Err("This is not a portable build; use the installer update instead.".to_string());
-    }
     let manifest = fetch_manifest()?;
     if !version_newer(&manifest.version, CURRENT_VERSION) {
         let mut current = base_status();
@@ -265,9 +259,6 @@ pub fn apply(app: &AppHandle) -> Result<PortableStatus, String> {
 /// Remove the previous build left behind by a portable update, plus any
 /// half-downloaded `.new` file from an interrupted update.
 pub fn startup_cleanup() {
-    if !is_portable() {
-        return;
-    }
     if let Ok(exe) = std::env::current_exe() {
         let _ = std::fs::remove_file(sibling_with_suffix(&exe, ".old"));
         let _ = std::fs::remove_file(sibling_with_suffix(&exe, ".new"));

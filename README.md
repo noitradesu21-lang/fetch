@@ -2,7 +2,7 @@
 
 A Windows-first desktop front end for [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 Paste a link, pick a resolution, get a playable file. Built with **Tauri v2 +
-React + TypeScript**, an **NSIS per-user installer**, and sidecar binaries
+React + TypeScript**, a **single portable executable**, and sidecar binaries
 (`yt-dlp`, FFmpeg/FFprobe, Deno).
 
 Status: **R1–R8 implemented and exercised on Linux.** Windows packaging is
@@ -42,7 +42,7 @@ npm run tauri:dev
 `npm run dev` alone opens the UI in a normal browser with sample data (useful
 for UI work); downloads and engine calls only work inside Tauri.
 
-## Build the Windows installer
+## Build the Windows portable executable
 
 Requirements: Windows 10/11 x64, Node 20+, Rust (MSVC toolchain), Visual Studio
 Build Tools with the C++ workload, and Git Bash (for the setup script).
@@ -56,7 +56,7 @@ npm run tauri:build
 Output:
 
 ```
-src-tauri\target\release\bundle\nsis\Fetch_0.1.0_x64-setup.exe
+src-tauri\target\release\fetch.exe (ship it as Fetch_<version>_x64-portable.exe)
 ```
 
 Configuration already in `src-tauri/tauri.conf.json`:
@@ -67,7 +67,7 @@ Configuration already in `src-tauri/tauri.conf.json`:
 - `bundle.windows.webviewInstallMode` — Evergreen WebView2 bootstrapper,
   silent, so clean Windows 10 images work.
 - `bundle.resources: { "../bin/*": "bin/" }` — the sidecars ship **inside** the
-  installer. On first launch Fetch copies them to `%LOCALAPPDATA%\Fetch\bin`
+  portable build. On first launch Fetch downloads them to `%LOCALAPPDATA%\Fetch\bin`
   (existing files are never overwritten, so engine updates survive reinstalls).
 
 **Code signing is not configured.** Unsigned builds trigger SmartScreen. Before
@@ -201,7 +201,7 @@ outputs are recorded in [`TESTLOG.md`](TESTLOG.md).
 
 ## Known gaps / untested
 
-1. **Windows packaging** — NSIS per-user install, WebView2 bootstrapper,
+1. **Windows packaging** — single portable executable, self-updating,
    Deno sidecar, DLL layout, code signing and SmartScreen were not executed
    (no Windows host). Config is present in `tauri.conf.json`.
 2. **YouTube/Vimeo** from this datacenter IP hit “Sign in to confirm you're not

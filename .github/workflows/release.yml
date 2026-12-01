@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   windows:
-    name: Windows installer
+    name: Windows portable
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,36 +57,17 @@ jobs:
           KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
           if [ -z "$KEY" ]; then
-            echo "::error::TAURI_SIGNING_PRIVATE_KEY is not set. The updater endpoint is" \
-                 "latest.json on this repo's latest release, so the build must be signed." \
-                 "Add the secret, then re-run." >&2
+            echo "::error::TAURI_SIGNING_PRIVATE_KEY is not set. The portable updater" \
+                 "verifies portable.json signatures against this key, so the build" \
+                 "must be signed. Add the secret, then re-run." >&2
             exit 1
           fi
 
-      - name: Build and publish release
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        with:
-          tagName: ${{ inputs.tag || github.ref_name }}
-          releaseName: "Fetch ${{ inputs.tag || github.ref_name }}"
-          releaseBody: |
-            Windows build of Fetch.
+      - name: Build portable executable
+        shell: bash
+        run: npm run tauri build -- --no-bundle
 
-            Bundles yt-dlp, FFmpeg/ffprobe and Deno as sidecars — no separate installs.
-
-            ### Assets
-            - `Fetch_*_x64-setup.exe` — NSIS installer (per-user install).
-            - `Fetch_*_x64-portable.exe` — single executable, no install.
-
-            Change notes are generated below from the commits since the previous tag.
-          releaseDraft: false
-          prerelease: false
-          includeUpdaterJson: true
-
-      - name: Upload portable executable
+      - name: Create release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -97,7 +78,15 @@ jobs:
           src="src-tauri/target/release/fetch.exe"
           test -f "$src"
           cp "$src" "Fetch_${version}_x64-portable.exe"
-          gh release upload "$TAG" "Fetch_${version}_x64-portable.exe" --clobber
+          gh release create "$TAG" "Fetch_${version}_x64-portable.exe" \
+            --title "Fetch $TAG" \
+            --notes "Windows portable build of Fetch. Single executable, no install — yt-dlp, FFmpeg/ffprobe and Deno are downloaded on first run.
+
+          ### Assets
+          - \`Fetch_*_x64-portable.exe\` — portable executable (self-updating).
+
+          Change notes are generated below from the commits since the previous tag." \
+            --generate-notes
 
       - name: Publish portable update manifest
         shell: bash
@@ -124,16 +113,3 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: gh release view "$TAG" --json assets --jq '.assets[] | "\(.name)  \(.size) bytes"'
-
-      - name: Add generated change notes
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ inputs.tag || github.ref_name }}
-        run: |
-          set -euo pipefail
-          gh release view "$TAG" --json body --jq .body > body.md
-          gh api -X POST "repos/${{ github.repository }}/releases/generate-notes" \
-            -f tag_name="$TAG" --jq .body > notes.md
-          printf '%s\n\n%s\n' "$(cat body.md)" "$(cat notes.md)" > merged.md
-          gh release edit "$TAG" --notes-file merged.md

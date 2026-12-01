@@ -216,7 +216,6 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_process::init())
         .manage(state)
         .invoke_handler(tauri::generate_handler![
             get_settings,
@@ -238,9 +237,8 @@ pub fn run() {
             clear_finished
         ])
         .setup(move |app| {
-            app.handle()
-                .plugin(tauri_plugin_updater::Builder::new().build())?;
             sidecar::install_bundled(app.handle());
+            std::thread::spawn(sidecar::ensure_sidecars);
             let handle = app.handle().clone();
             let inner = inner.clone();
             std::thread::spawn(move || {
