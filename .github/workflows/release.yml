@@ -37,10 +37,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          rm -f package-lock.json
-          if ! npm install --no-audit --no-fund; then
+          if ! npm ci --no-audit --no-fund; then
             {
-              echo "### npm install failed"
+              echo "### npm ci failed"
               echo '```'
               tail -n 80 "$(npm config get cache)"/_logs/*.log 2>/dev/null || true
               echo '```'
