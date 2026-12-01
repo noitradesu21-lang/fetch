@@ -264,39 +264,31 @@ CSS variables in `src/styles.css`; the dark palette is the
 
 ## App updates
 
-Fetch updates itself with Tauri's signed updater (`tauri-plugin-updater`,
-plus `tauri-plugin-process` to relaunch).
+Fetch is a single portable executable that updates itself. There is no
+installer.
 
-- The public key lives in `src-tauri/tauri.conf.json` under
-  `plugins.updater.pubkey`. The matching private key is **not** in this
-  repository; keep it offline and back it up. Losing it means you can never
-  update installed copies. Anyone with it can sign installers as you.
-- Endpoint: `https://dl.senipuy.my.id/updates/latest.json`
-  (`plugins.updater.endpoints`).
-- `bundle.createUpdaterArtifacts: true` makes every build write
-  `Fetch_<version>_x64-setup.exe.sig` next to the installer.
-- In the app: Settings → App updates shows the installed version, checks
-  automatically 2.5 s after launch, and installs with one click. Windows
-  exits the app while the passive installer runs.
+- The app checks `portable.json` on the latest GitHub release of this
+  repository. The manifest carries the new version, the download URL, the
+  SHA-256 of the executable and a minisign signature.
+- The signature is verified against the public key embedded in
+  `src-tauri/src/portable_update.rs` before anything is swapped. The
+  matching private key is **not** in this repository; keep it offline and
+  back it up. Losing it means portable copies can never update again.
+  Anyone with it can sign executables as you.
+- On update, the new executable is downloaded next to the running one,
+  verified (SHA-256 + signature), swapped into place, and relaunched.
+- In the app: Settings -> App updates shows the current version, checks
+  automatically a few seconds after Settings opens, and updates with one
+  click.
 
-### Building a signed release
+### Publishing a release
 
-```bash
-export TAURI_SIGNING_PRIVATE_KEY=/absolute/path/to/fetch-updater.key
-export TAURI_SIGNING_PRIVATE_KEY_PASSWORD='…'
-CARGO_BUILD_JOBS=2 npx tauri build --runner cargo-xwin \
-  --target x86_64-pc-windows-msvc --bundles nsis
-```
+Releases are built by GitHub Actions (`.github/workflows/release.yml`):
 
-### Publishing an update
-
-1. Upload the new `Fetch_<version>_x64-setup.exe` to
-   `https://dl.senipuy.my.id/updates/`.
-2. Write `latest.json` next to it, with the **contents** of the `.sig` file
-   in `platforms.windows-x86_64.signature` and the installer URL in `url`
-   (see `release-0.2.0/latest.json`). Replace the old file atomically.
-3. Apps on an older version will find it on their next launch.
-
-Note: builds before 0.2.0 shipped without the updater, so they need 0.2.0
-installed manually once. From 0.2.0 on, updates are automatic.
+1. Bump the version in `package.json`, `src-tauri/tauri.conf.json` and
+   `src-tauri/Cargo.toml`, commit, and push.
+2. Push a matching tag, e.g. `git tag v1.0.0 && git push origin v1.0.0`.
+3. The workflow builds the portable executable, signs it, and publishes
+   the release with `Fetch_<version>_x64-portable.exe` and `portable.json`.
+4. Portable copies on older versions will find it on their next check.
 
