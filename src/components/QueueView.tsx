@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "framer-motion";
 import type { Job, JobStatus } from "../types";
 import { formatBytes, formatEta, formatSpeed } from "../lib/formatBytes";
 import { cancelJob, clearFinished, pauseJob, resumeJob, retryJob } from "../lib/api";
@@ -82,6 +83,7 @@ export function QueueView({ jobs, onError }: Props) {
       )}
 
       <div className="job-list">
+        <AnimatePresence initial={false}>
         {jobs.map((job) => {
           const p = job.progress;
           const percent = p?.percent ?? null;
@@ -89,7 +91,15 @@ export function QueueView({ jobs, onError }: Props) {
             job.status === "downloading" && (p?.indeterminate || percent === null);
           const merging = job.status === "merging";
           return (
-            <article className={`job-card ${job.status}`} key={job.id}>
+            <motion.article
+              layout
+              className={`job-card ${job.status}`}
+              key={job.id}
+              initial={{ opacity: 0, y: 14, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.18 } }}
+              transition={{ type: "spring", stiffness: 320, damping: 30 }}
+            >
               <div className="job-thumb">
                 {job.thumbnail ? (
                   <img src={job.thumbnail} alt="" />
@@ -192,9 +202,10 @@ export function QueueView({ jobs, onError }: Props) {
                   )}
                 </div>
               </div>
-            </article>
+            </motion.article>
           );
         })}
+        </AnimatePresence>
       </div>
     </div>
   );

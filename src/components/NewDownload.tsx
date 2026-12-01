@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, type Variants } from "framer-motion";
 import type { FormatChoice, Settings, VideoInfo } from "../types";
 import { buildCatalog, advancedFormats } from "../lib/formats";
 import { formatBytes, formatDuration } from "../lib/formatBytes";
@@ -20,6 +21,16 @@ interface Props {
 }
 
 type Tab = "video" | "audio";
+
+const stagger: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.04, delayChildren: 0.05 } },
+};
+
+const item: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 340, damping: 30 } },
+};
 
 function quickPresets(catalog: import("../types").FormatCatalog) {
   const all = catalog.groups.flatMap((g) => g.choices);
@@ -200,7 +211,12 @@ export function NewDownload({ settings, onQueued, onOpenQueue }: Props) {
 
       {info && catalog && (
         <div className="fetched">
-          <article className="media-card">
+          <motion.article
+            className="media-card"
+            initial={{ opacity: 0, y: 16, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: "spring", stiffness: 300, damping: 28 }}
+          >
             {info.thumbnail ? (
               <img className="thumb" src={info.thumbnail} alt="" />
             ) : (
@@ -232,7 +248,7 @@ export function NewDownload({ settings, onQueued, onOpenQueue }: Props) {
                 )}
               </div>
             </div>
-          </article>
+          </motion.article>
 
           <section className="picker">
             <div className="picker-head">
@@ -281,9 +297,15 @@ export function NewDownload({ settings, onQueued, onOpenQueue }: Props) {
             </div>
 
             {tab === "video" && (
-              <div className="format-groups">
+              <motion.div
+                className="format-groups"
+                variants={stagger}
+                initial="hidden"
+                animate="show"
+                key="video"
+              >
                 {catalog.groups.map((group) => (
-                  <div className="format-group" key={group.height}>
+                  <motion.div className="format-group" variants={item} key={group.height}>
                     <div className="group-label">{group.label}</div>
                     <div className="choice-row">
                       {group.choices.map((choice) => (
@@ -314,18 +336,24 @@ export function NewDownload({ settings, onQueued, onOpenQueue }: Props) {
                         </button>
                       ))}
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
                 {catalog.groups.length === 0 && (
                   <div className="inline-empty">
                     No video formats were offered. Try the audio-only tab.
                   </div>
                 )}
-              </div>
+              </motion.div>
             )}
 
             {tab === "audio" && (
-              <div className="choice-grid">
+              <motion.div
+                className="choice-grid"
+                variants={stagger}
+                initial="hidden"
+                animate="show"
+                key="audio"
+              >
                 {catalog.audio.map((choice) => (
                   <button
                     key={choice.key}
@@ -343,7 +371,7 @@ export function NewDownload({ settings, onQueued, onOpenQueue }: Props) {
                     {selected?.key === choice.key && <span className="chosen-dot" />}
                   </button>
                 ))}
-              </div>
+              </motion.div>
             )}
 
             <button className="advanced-toggle" onClick={() => setAdvanced(!advanced)}>

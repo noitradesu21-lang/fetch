@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import type { Job, Settings } from "./types";
 import { getSettings, listJobs, subscribeJobs } from "./lib/api";
 import { NewDownload } from "./components/NewDownload";
@@ -143,38 +144,58 @@ export default function App() {
       </aside>
 
       <main className="main">
-        {view === "new" && (
-          <NewDownload
-            settings={settings}
-            onQueued={(title) => {
-              showToast("ok", `Added “${title}” to the queue.`);
-              setView("queue");
-            }}
-            onOpenQueue={() => setView("queue")}
-          />
-        )}
-        {view === "queue" && <QueueView jobs={jobs} onError={onError} />}
-        {view === "settings" && (
-          <SettingsView
-            settings={settings}
-            onSaved={(next) => {
-              setSettings(next);
-              showToast("ok", "Settings saved.");
-            }}
-            onError={onError}
-          />
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={view}
+            className="view-motion"
+            initial={{ opacity: 0, y: 12, scale: 0.995 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.996, transition: { duration: 0.16, ease: "easeOut" } }}
+            transition={{ type: "spring", stiffness: 320, damping: 32, mass: 0.9 }}
+          >
+            {view === "new" && (
+              <NewDownload
+                settings={settings}
+                onQueued={(title) => {
+                  showToast("ok", `Added “${title}” to the queue.`);
+                  setView("queue");
+                }}
+                onOpenQueue={() => setView("queue")}
+              />
+            )}
+            {view === "queue" && <QueueView jobs={jobs} onError={onError} />}
+            {view === "settings" && (
+              <SettingsView
+                settings={settings}
+                onSaved={(next) => {
+                  setSettings(next);
+                  showToast("ok", "Settings saved.");
+                }}
+                onError={onError}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
-      {toast && (
-        <div className={`toast ${toast.kind}`} role="status">
+      <AnimatePresence>
+        {toast && (
+        <motion.div
+          className={`toast ${toast.kind}`}
+          role="status"
+          initial={{ opacity: 0, y: 18, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 10, scale: 0.98 }}
+          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+        >
           {toast.kind === "ok" ? <CheckIcon size={16} /> : <AlertIcon size={16} />}
           <span>{toast.text}</span>
           <button className="toast-close" onClick={() => setToast(null)} aria-label="Dismiss">
             ×
           </button>
-        </div>
-      )}
+        </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
