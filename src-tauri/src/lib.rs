@@ -71,7 +71,7 @@ async fn probe_binaries() -> Vec<ToolStatus> {
 }
 
 #[tauri::command]
-async fn engine_status(state: State<'_, AppState>) -> EngineStatus {
+async fn engine_status(state: State<'_, AppState>) -> Result<EngineStatus, String> {
     let settings = state
         .0
         .settings
@@ -79,21 +79,23 @@ async fn engine_status(state: State<'_, AppState>) -> EngineStatus {
         .map(|s| s.clone())
         .unwrap_or_default();
     let channel = settings.engine_channel.clone();
-    match tauri::async_runtime::spawn_blocking(move || updater::status(&settings)).await {
-        Ok(result) => result,
-        Err(error) => EngineStatus {
-            version: None,
-            path: None,
-            channel,
-            latest_tag: None,
-            update_available: false,
-            error: Some(format!("Engine check failed: {error}")),
+    Ok(
+        match tauri::async_runtime::spawn_blocking(move || updater::status(&settings)).await {
+            Ok(result) => result,
+            Err(error) => EngineStatus {
+                version: None,
+                path: None,
+                channel,
+                latest_tag: None,
+                update_available: false,
+                error: Some(format!("Engine check failed: {error}")),
+            },
         },
-    }
+    )
 }
 
 #[tauri::command]
-async fn check_engine_update(state: State<'_, AppState>) -> EngineStatus {
+async fn check_engine_update(state: State<'_, AppState>) -> Result<EngineStatus, String> {
     let settings = state
         .0
         .settings
@@ -101,17 +103,19 @@ async fn check_engine_update(state: State<'_, AppState>) -> EngineStatus {
         .map(|s| s.clone())
         .unwrap_or_default();
     let channel = settings.engine_channel.clone();
-    match tauri::async_runtime::spawn_blocking(move || updater::check(&settings)).await {
-        Ok(result) => result,
-        Err(error) => EngineStatus {
-            version: None,
-            path: None,
-            channel,
-            latest_tag: None,
-            update_available: false,
-            error: Some(format!("Engine update check failed: {error}")),
+    Ok(
+        match tauri::async_runtime::spawn_blocking(move || updater::check(&settings)).await {
+            Ok(result) => result,
+            Err(error) => EngineStatus {
+                version: None,
+                path: None,
+                channel,
+                latest_tag: None,
+                update_available: false,
+                error: Some(format!("Engine update check failed: {error}")),
+            },
         },
-    }
+    )
 }
 
 #[tauri::command]
