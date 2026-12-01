@@ -86,7 +86,6 @@ export default function App() {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <LogoMark size={30} />
           <div>
             <strong>fetch</strong>
             <span>Media downloader</span>
