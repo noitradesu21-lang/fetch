@@ -1549,6 +1549,8 @@ button {
   }
   .nav {
     flex-direction: row;
+    flex: 1;
+    justify-content: center;
   }
   .nav-item {
     width: auto;

@@ -271,19 +271,19 @@ export const mockApi = {
   }),
   portableStatus: async (): Promise<PortableStatus> => ({
     portable: false,
-    version: "1.0.0",
+    version: "1.0.1",
     latestVersion: null,
     updateAvailable: false,
   }),
   checkPortableUpdate: async (): Promise<PortableStatus> => ({
     portable: false,
-    version: "1.0.0",
+    version: "1.0.1",
     latestVersion: null,
     updateAvailable: false,
   }),
   applyPortableUpdate: async (): Promise<PortableStatus> => ({
     portable: false,
-    version: "1.0.0",
+    version: "1.0.1",
     latestVersion: null,
     updateAvailable: false,
   }),
