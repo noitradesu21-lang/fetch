@@ -1535,6 +1535,7 @@ button {
 @media (max-width: 860px) {
   .shell {
     grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
   }
   .sidebar {
     flex-direction: row;
@@ -1884,5 +1885,12 @@ a {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .job-done {
+    flex-wrap: wrap;
+  }
+  .job-done .mono {
+    flex: 1 1 100%;
+    word-break: break-all;
   }
 }
